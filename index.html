@@ -633,7 +633,7 @@
     </div>
 
 <script>
-const STORAGE_KEY = 'pulse_music_performer_v1';
+const STORAGE_KEY = 'pulse_music_performer_v2';
 
 const SHARED_PLAYLIST_TITLE = 'Pulse Essentials';
 const SHARED_PLAYLIST_SUBTITLE = 'Curated modern classics, late-night textures, and timeless hooks.';
@@ -657,99 +657,89 @@ function generateRedPCoverSVG() {
     `;
 }
 
-// Durations summing cleanly to 2 hr 24 min (144 minutes = 8640 seconds across 36 tracks; 36 * 240s = 8640s)
-const BASE_TRACK_DURATIONS = [
-    '4:00', '4:00', '4:00', '4:00', '4:00', '4:00',
-    '4:00', '4:00', '4:00', '4:00', '4:00', '4:00',
-    '4:00', '4:00', '4:00', '4:00', '4:00', '4:00',
-    '4:00', '4:00', '4:00', '4:00', '4:00', '4:00',
-    '4:00', '4:00', '4:00', '4:00', '4:00', '4:00',
-    '4:00', '4:00', '4:00', '4:00', '4:00', '4:00'
-];
-
 const PLAYLIST_1_ENTRIES = [
-    { title: 'Falling Through the Fire', artist: 'Adele' },
-    { title: 'Neon Silence', artist: 'The Weeknd' },
-    { title: 'Beat It', artist: 'Michael Jackson' },
-    { title: 'Strangers We Used to Be', artist: 'Adele' },
-    { title: 'Paper Hearts and Gold', artist: 'Ed Sheeran' },
-    { title: 'Static in My Mind', artist: 'Nirvana' },
-    { title: 'Midnight Glove', artist: 'Michael Jackson' },
-    { title: 'Lose Yourself', artist: 'Eminem' },
-    { title: 'Desert Highway Moon', artist: 'Eagles' },
-    { title: 'Roses and Razorwire', artist: "Guns N' Roses" },
-    { title: 'Echoes from the Stairwell', artist: 'Led Zeppelin' },
-    { title: 'Kings of Yesterday', artist: 'Coldplay' },
-    { title: 'Shake It Off', artist: 'Taylor Swift' },
-    { title: 'Velvet Lies', artist: 'Lady Gaga' },
-    { title: 'Words I Never Said', artist: 'Eminem' },
-    { title: 'Dust on the Windshield', artist: 'Bob Dylan' },
-    { title: 'Maybe in the Morning', artist: 'Oasis' },
-    { title: 'Beat It', artist: 'Michael Jackson' },
-    { title: 'Ash and Ivory', artist: 'Hozier' },
-    { title: 'After the Flash Fades', artist: 'The Weeknd' },
-    { title: 'Shadows on the Telephone', artist: 'The Police' },
-    { title: 'Steel and Thunder', artist: 'AC/DC' },
-    { title: 'Mirror in the Dark', artist: 'Michael Jackson' },
-    { title: 'Lose Yourself', artist: 'Eminem' },
-    { title: 'Nothing Ever Stays', artist: 'Blink-182' },
-    { title: 'Fireflies in July', artist: 'Katy Perry' },
-    { title: 'Concrete Skies', artist: 'Pink Floyd' },
-    { title: 'Shake It Off', artist: 'Taylor Swift' },
-    { title: 'Running Without a Name', artist: 'U2' },
-    { title: 'The Weight of Silence', artist: 'Metallica' },
-    { title: 'Chemical Sunrise', artist: 'Imagine Dragons' },
-    { title: 'Low Tide Lovers', artist: 'Lady Gaga & Bradley Cooper' },
-    { title: 'Chasing the Horizon', artist: 'OneRepublic' },
-    { title: 'City Lights on Vinyl', artist: 'Journey' },
-    { title: 'Paper Crown Parade', artist: 'Green Day' },
-    { title: 'Stillness Between Us', artist: 'Simon & Garfunkel' }
+    { title: 'Falling Through the Fire', artist: 'Adele', duration: '3:54' },
+    { title: 'Neon Silence', artist: 'The Weeknd', duration: '4:12' },
+    { title: 'Beat It', artist: 'Michael Jackson', duration: '4:18' },
+    { title: 'Strangers We Used to Be', artist: 'Adele', duration: '4:27' },
+    { title: 'Paper Hearts and Gold', artist: 'Ed Sheeran', duration: '3:48' },
+    { title: 'Static in My Mind', artist: 'Nirvana', duration: '3:31' },
+    { title: 'Midnight Glove', artist: 'Michael Jackson', duration: '3:56' },
+    { title: 'Lose Yourself', artist: 'Eminem', duration: '5:26' },
+    { title: 'Desert Highway Moon', artist: 'Eagles', duration: '4:08' },
+    { title: 'Roses and Razorwire', artist: "Guns N' Roses", duration: '5:44' },
+    { title: 'Echoes from the Stairwell', artist: 'Led Zeppelin', duration: '6:12' },
+    { title: 'Kings of Yesterday', artist: 'Coldplay', duration: '4:21' },
+    { title: 'Shake It Off', artist: 'Taylor Swift', duration: '3:39' },
+    { title: 'Velvet Lies', artist: 'Lady Gaga', duration: '4:05' },
+    { title: 'Words I Never Said', artist: 'Eminem', duration: '5:14' },
+    { title: 'Dust on the Windshield', artist: 'Bob Dylan', duration: '3:12' },
+    { title: 'Maybe in the Morning', artist: 'Oasis', duration: '4:46' },
+    { title: 'Beat It', artist: 'Michael Jackson', duration: '4:18' },
+    { title: 'Ash and Ivory', artist: 'Hozier', duration: '3:58' },
+    { title: 'After the Flash Fades', artist: 'The Weeknd', duration: '3:49' },
+    { title: 'Shadows on the Telephone', artist: 'The Police', duration: '4:16' },
+    { title: 'Steel and Thunder', artist: 'AC/DC', duration: '4:42' },
+    { title: 'Mirror in the Dark', artist: 'Michael Jackson', duration: '5:04' },
+    { title: 'Lose Yourself', artist: 'Eminem', duration: '5:26' },
+    { title: 'Nothing Ever Stays', artist: 'Blink-182', duration: '3:52' },
+    { title: 'Fireflies in July', artist: 'Katy Perry', duration: '3:44' },
+    { title: 'Concrete Skies', artist: 'Pink Floyd', duration: '5:53' },
+    { title: 'Shake It Off', artist: 'Taylor Swift', duration: '3:39' },
+    { title: 'Running Without a Name', artist: 'U2', duration: '4:29' },
+    { title: 'The Weight of Silence', artist: 'Metallica', duration: '6:07' },
+    { title: 'Chemical Sunrise', artist: 'Imagine Dragons', duration: '3:18' },
+    { title: 'Low Tide Lovers', artist: 'Lady Gaga & Bradley Cooper', duration: '3:36' },
+    { title: 'Chasing the Horizon', artist: 'OneRepublic', duration: '4:09' },
+    { title: 'City Lights on Vinyl', artist: 'Journey', duration: '4:15' },
+    { title: 'Paper Crown Parade', artist: 'Green Day', duration: '3:47' },
+    { title: 'Stillness Between Us', artist: 'Simon & Garfunkel', duration: '4:56' }
 ];
 
 const PLAYLIST_2_ENTRIES = [
-    { title: 'Set Fire to the Rain', artist: 'Adele' },
-    { title: 'After Hours', artist: 'The Weeknd' },
-    { title: 'Beat It', artist: 'Michael Jackson' },
-    { title: 'All I Ask', artist: 'Adele' },
-    { title: 'Photograph', artist: 'Ed Sheeran' },
-    { title: 'Come as You Are', artist: 'Nirvana' },
-    { title: 'Rock with You', artist: 'Michael Jackson' },
-    { title: 'Lose Yourself', artist: 'Eminem' },
-    { title: 'Take It Easy', artist: 'Eagles' },
-    { title: 'November Rain', artist: "Guns N' Roses" },
-    { title: 'When the Levee Breaks', artist: 'Led Zeppelin' },
-    { title: 'A Sky Full of Stars', artist: 'Coldplay' },
-    { title: 'Shake It Off', artist: 'Taylor Swift' },
-    { title: 'Alejandro', artist: 'Lady Gaga' },
-    { title: 'Sing for the Moment', artist: 'Eminem' },
-    { title: "Blowin' in the Wind", artist: 'Bob Dylan' },
-    { title: 'Cast No Shadow', artist: 'Oasis' },
-    { title: 'Beat It', artist: 'Michael Jackson' },
-    { title: 'Cherry Wine', artist: 'Hozier' },
-    { title: 'In the Night', artist: 'The Weeknd' },
-    { title: 'Every Breath You Take', artist: 'The Police' },
-    { title: 'Thunderstruck', artist: 'AC/DC' },
-    { title: 'Man in the Mirror', artist: 'Michael Jackson' },
-    { title: 'Lose Yourself', artist: 'Eminem' },
-    { title: 'Stay Together for the Kids', artist: 'Blink-182' },
-    { title: 'Firework', artist: 'Katy Perry' },
-    { title: 'Comfortably Numb', artist: 'Pink Floyd' },
-    { title: 'Shake It Off', artist: 'Taylor Swift' },
-    { title: "I Still Haven't Found What I'm Looking For", artist: 'U2' },
-    { title: 'Fade to Black', artist: 'Metallica' },
-    { title: 'Radioactive', artist: 'Imagine Dragons' },
-    { title: 'Always Remember Us This Way', artist: 'Lady Gaga' },
-    { title: 'Counting Stars', artist: 'OneRepublic' },
-    { title: "Don't Stop Believin'", artist: 'Journey' },
-    { title: 'Holiday', artist: 'Green Day' },
-    { title: 'The Boxer', artist: 'Simon & Garfunkel' }
+    { title: 'Set Fire to the Rain', artist: 'Adele', duration: '4:02' },
+    { title: 'After Hours', artist: 'The Weeknd', duration: '6:01' },
+    { title: 'Beat It', artist: 'Michael Jackson', duration: '4:18' },
+    { title: 'All I Ask', artist: 'Adele', duration: '4:32' },
+    { title: 'Photograph', artist: 'Ed Sheeran', duration: '4:19' },
+    { title: 'Come as You Are', artist: 'Nirvana', duration: '3:39' },
+    { title: 'Rock with You', artist: 'Michael Jackson', duration: '3:40' },
+    { title: 'Lose Yourself', artist: 'Eminem', duration: '5:26' },
+    { title: 'Take It Easy', artist: 'Eagles', duration: '3:31' },
+    { title: 'November Rain', artist: "Guns N' Roses", duration: '6:24' },
+    { title: 'When the Levee Breaks', artist: 'Led Zeppelin', duration: '5:58' },
+    { title: 'A Sky Full of Stars', artist: 'Coldplay', duration: '4:28' },
+    { title: 'Shake It Off', artist: 'Taylor Swift', duration: '3:39' },
+    { title: 'Alejandro', artist: 'Lady Gaga', duration: '4:34' },
+    { title: 'Sing for the Moment', artist: 'Eminem', duration: '5:40' },
+    { title: "Blowin' in the Wind", artist: 'Bob Dylan', duration: '2:48' },
+    { title: 'Cast No Shadow', artist: 'Oasis', duration: '4:52' },
+    { title: 'Beat It', artist: 'Michael Jackson', duration: '4:18' },
+    { title: 'Cherry Wine', artist: 'Hozier', duration: '4:00' },
+    { title: 'In the Night', artist: 'The Weeknd', duration: '3:55' },
+    { title: 'Every Breath You Take', artist: 'The Police', duration: '4:13' },
+    { title: 'Thunderstruck', artist: 'AC/DC', duration: '4:52' },
+    { title: 'Man in the Mirror', artist: 'Michael Jackson', duration: '5:19' },
+    { title: 'Lose Yourself', artist: 'Eminem', duration: '5:26' },
+    { title: 'Stay Together for the Kids', artist: 'Blink-182', duration: '4:14' },
+    { title: 'Firework', artist: 'Katy Perry', duration: '3:48' },
+    { title: 'Comfortably Numb', artist: 'Pink Floyd', duration: '6:22' },
+    { title: 'Shake It Off', artist: 'Taylor Swift', duration: '3:39' },
+    { title: "I Still Haven't Found What I'm Looking For", artist: 'U2', duration: '4:37' },
+    { title: 'Fade to Black', artist: 'Metallica', duration: '6:18' },
+    { title: 'Radioactive', artist: 'Imagine Dragons', duration: '3:06' },
+    { title: 'Always Remember Us This Way', artist: 'Lady Gaga', duration: '3:30' },
+    { title: 'Counting Stars', artist: 'OneRepublic', duration: '4:17' },
+    { title: "Don't Stop Believin'", artist: 'Journey', duration: '4:10' },
+    { title: 'Holiday', artist: 'Green Day', duration: '3:52' },
+    { title: 'The Boxer', artist: 'Simon & Garfunkel', duration: '5:08' }
 ];
 
 function buildTracks(playlistNum, entries) {
     return entries.map((entry, idx) => {
         const title = entry.title;
         const artist = entry.artist;
-        const duration = BASE_TRACK_DURATIONS[idx] || '4:00';
+        const duration = entry.duration || '3:54';
         const isForceSong = title === 'Lose Yourself' && artist === 'Eminem';
 
         return {
@@ -833,7 +823,7 @@ function loadAppData() {
                             id: t.id || `p${idx + 1}-t${tIdx + 1}`,
                             title: t.title || fallbackPl.tracks[tIdx % fallbackPl.tracks.length].title,
                             artist: t.artist || fallbackPl.tracks[tIdx % fallbackPl.tracks.length].artist,
-                            duration: t.duration || '4:00',
+                            duration: t.duration || fallbackPl.tracks[tIdx % fallbackPl.tracks.length].duration,
                             coverSeed: RED_P_COVER_SEED,
                             liked: Boolean(t.liked)
                         }))
@@ -1157,10 +1147,7 @@ function renderAll(isSecretSwap = false) {
     document.getElementById('playlist-cover-box').innerHTML = generateRedPCoverSVG();
     document.getElementById('playlist-title').textContent = pl.title;
     document.getElementById('playlist-subtitle').textContent = pl.subtitle;
-    const isDefault36 = pl.tracks.length === 36 && pl.tracks.every((t, i) => t.duration === BASE_TRACK_DURATIONS[i]);
-    document.getElementById('playlist-stats').textContent = isDefault36
-        ? 'Pulse Curated • 36 songs, 2 hr 24 min'.replace('Pulse Curated • ', '')
-        : computeTotalDurationText(pl.tracks);
+    document.getElementById('playlist-stats').textContent = computeTotalDurationText(pl.tracks);
 
     renderTracklist(isSecretSwap);
     updatePlayerUI(isSecretSwap);
