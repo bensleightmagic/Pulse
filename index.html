@@ -353,7 +353,7 @@
                     </div>
                     <span class="font-bold text-lg tracking-tight text-white">Pulse</span>
                     <!-- Subtle 3px performer cue dot (Emerald = Playlist 1, Gold = Playlist 2) -->
-                    <span id="performer-cue-dot" class="w-[3px] h-[3px] rounded-full bg-emerald-400/80 ml-0.5"></span>
+                    <span id="performer-cue-dot" class="w-[3px] h-[3px] rounded-full bg-amber-400/90 ml-0.5"></span>
                 </button>
 
                 <!-- Search Toggle Button -->
@@ -431,7 +431,7 @@
         <!-- Sticky Bottom Mini Player -->
         <div id="mini-player" class="fixed mini-player-pos left-0 right-0 mx-auto w-[calc(100%-24px)] max-w-[456px] z-40 bg-[#242424]/95 backdrop-blur-xl border border-white/[0.08] rounded-xl shadow-2xl shadow-black/80 overflow-hidden">
             <div class="flex items-center justify-between p-2.5 pr-3 gap-3">
-                <!-- Track Info (Tap to open full Now Playing; Cover art area holds 2.5s on Playlist 2 to open numpad) -->
+                <!-- Track Info (Tap to open full Now Playing; Cover art area holds 1.5s on Playlist 2 to open numpad) -->
                 <div id="mini-player-info" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
                     <div id="mini-cover" class="w-11 h-11 rounded-lg overflow-hidden shrink-0 shadow bg-zinc-800">
                         <!-- Red P Cover -->
@@ -569,8 +569,8 @@
 
             <!-- Playlist Switcher Tabs inside Setup -->
             <div class="px-5 pt-3 flex gap-2">
-                <button id="setup-tab-0" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-[#1DB954] text-black transition">Playlist 1</button>
-                <button id="setup-tab-1" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-white/5 text-zinc-300 hover:bg-white/10 transition">Playlist 2</button>
+                <button id="setup-tab-0" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-white/5 text-zinc-300 hover:bg-white/10 transition">Playlist 1</button>
+                <button id="setup-tab-1" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-[#1DB954] text-black transition">Playlist 2</button>
             </div>
 
             <!-- Scrollable Setup Content -->
@@ -765,7 +765,8 @@ function buildTracks(playlistNum, entries) {
 
 function getDefaultData() {
     return {
-        activePlaylistIndex: 0,
+        // Default to Playlist 2 (index 1) on startup
+        activePlaylistIndex: 1,
         playlists: [
             {
                 id: 'playlist-1',
@@ -793,7 +794,7 @@ let appState = {
     shuffle: false,
     repeat: false,
     filterQuery: '',
-    setupTabIndex: 0,
+    setupTabIndex: 1,
     photographLocked: false
 };
 
@@ -804,7 +805,7 @@ let nowPlayingAnimTimer = null;
 let pendingTapStart = null;
 let suppressNextClickAfterReveal = false;
 
-// Mini-player cover art 2.5s hold state (active only when Playlist 2 is active)
+// Mini-player cover art 1.5s hold state (active only when Playlist 2 is active)
 let miniCoverHoldTimer = null;
 let miniCoverActivePointerId = null;
 let miniCoverStartX = 0;
@@ -817,51 +818,39 @@ function prefersReducedMotion() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function normalizeTrackObject(rawTrack, fallbackId) {
-    if (!rawTrack || typeof rawTrack !== 'object') return null;
-    const title = typeof rawTrack.title === 'string' && rawTrack.title.trim() ? rawTrack.title.trim() : 'Untitled Track';
-    const artist = typeof rawTrack.artist === 'string' && rawTrack.artist.trim() ? rawTrack.artist.trim() : 'Unknown Artist';
-    const duration = typeof rawTrack.duration === 'string' && rawTrack.duration.trim() ? rawTrack.duration.trim() : '4:00';
-    return {
-        id: typeof rawTrack.id === 'string' && rawTrack.id.trim() ? rawTrack.id.trim() : fallbackId,
-        title,
-        artist,
-        duration,
-        coverSeed: RED_P_COVER_SEED,
-        liked: Boolean(rawTrack.liked)
-    };
-}
-
 function loadAppData() {
     const defaults = getDefaultData();
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.playlists) && parsed.playlists.length >= 2) {
-                const normalizedPlaylists = [0, 1].map((pIdx) => {
-                    const savedPl = parsed.playlists[pIdx];
-                    const defaultPl = defaults.playlists[pIdx];
-                    if (!savedPl || typeof savedPl !== 'object') {
-                        return defaultPl;
-                    }
-                    const rawTracks = Array.isArray(savedPl.tracks) ? savedPl.tracks : null;
-                    const normalizedTracks = rawTracks
-                        ? rawTracks.map((t, tIdx) => normalizeTrackObject(t, `p${pIdx + 1}-t${tIdx + 1}`)).filter(Boolean)
-                        : defaultPl.tracks;
+            if (parsed && Array.isArray(parsed.playlists) && parsed.playlists.length === 2) {
+                const normalizedPlaylists = parsed.playlists.map((pl, idx) => {
+                    const fallbackPl = defaults.playlists[idx];
+                    const hasValidTracks = Array.isArray(pl.tracks) && pl.tracks.length > 0;
+                    const tracks = hasValidTracks
+                        ? pl.tracks.map((t, tIdx) => ({
+                            id: t.id || `p${idx + 1}-t${tIdx + 1}`,
+                            title: t.title || fallbackPl.tracks[tIdx % fallbackPl.tracks.length].title,
+                            artist: t.artist || fallbackPl.tracks[tIdx % fallbackPl.tracks.length].artist,
+                            duration: t.duration || '4:00',
+                            coverSeed: RED_P_COVER_SEED,
+                            liked: Boolean(t.liked)
+                        }))
+                        : fallbackPl.tracks;
 
                     return {
-                        id: typeof savedPl.id === 'string' && savedPl.id.trim() ? savedPl.id : defaultPl.id,
-                        title: typeof savedPl.title === 'string' && savedPl.title.trim() ? savedPl.title.trim() : defaultPl.title,
-                        subtitle: typeof savedPl.subtitle === 'string' ? savedPl.subtitle : defaultPl.subtitle,
+                        id: pl.id || fallbackPl.id,
+                        title: pl.title || SHARED_PLAYLIST_TITLE,
+                        subtitle: pl.subtitle !== undefined ? pl.subtitle : SHARED_PLAYLIST_SUBTITLE,
                         coverSeed: RED_P_COVER_SEED,
-                        tracks: normalizedTracks.length > 0 ? normalizedTracks : defaultPl.tracks
+                        tracks
                     };
                 });
 
-                const activeIdx = parsed.activePlaylistIndex === 1 ? 1 : 0;
+                // Always start on Playlist 2 (index 1) on initial load
                 appState.data = {
-                    activePlaylistIndex: activeIdx,
+                    activePlaylistIndex: 1,
                     playlists: normalizedPlaylists
                 };
                 return;
@@ -923,7 +912,7 @@ function setupMiniCoverSecretZone() {
                 suppressNextMiniPlayerOpen = false;
             }, 400);
             openSecretKeypad();
-        }, 2500);
+        }, 1000);
     });
 
     coverEl.addEventListener('pointermove', (e) => {
@@ -1540,7 +1529,7 @@ function revealLockedPhotograph() {
     return false;
 }
 
-// Instant switch between Playlist 1 and Playlist 2 on logo tap
+// Instant switch between Playlist 2 and Playlist 1 on logo tap
 function switchPlaylistInstantly() {
     cancelMiniCoverHoldTimer();
     miniCoverLongPressTriggered = false;
@@ -1553,7 +1542,7 @@ function switchPlaylistInstantly() {
 }
 
 // Secret gestures on Top-Left Logo:
-// - Quick Tap (< 500ms without hold): switches between Playlist 1 and Playlist 2
+// - Quick Tap (< 500ms without hold): switches between Playlist 2 and Playlist 1
 // - Press & Hold (>= 2000ms): opens Performer Setup modal
 function setupSecretLogoGestures() {
     const logoBtn = document.getElementById('secret-logo-btn');
@@ -1811,7 +1800,7 @@ function bindEvents() {
         togglePlayPause(true);
     });
 
-    // Mini Player Info -> Open Full Now Playing (unless suppressed right after a 2.5s cover hold)
+    // Mini Player Info -> Open Full Now Playing (unless suppressed right after a 1.5s cover hold)
     document.getElementById('mini-player-info').addEventListener('click', () => {
         if (suppressNextMiniPlayerOpen) {
             suppressNextMiniPlayerOpen = false;
